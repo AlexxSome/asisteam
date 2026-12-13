@@ -7,6 +7,8 @@ import { resolve, basename } from 'node:path';
 import { command, sql, normalizeDump } from '../../packages/db/scripts/local.mjs';
 import { nativeBrowserDatabase } from '../../apps/api/test/native-browser-database.mjs';
 import { storageFixture } from '../../apps/api/test/storage-fixture.mjs';
+import { AVATAR_KEY } from '../../apps/api/dist/storage.js';
+import { intervalSeconds, marginMs, measureWindow, runWindow } from './window.mjs';
 
 process.chdir(new URL('../../', import.meta.url).pathname);
 const require = createRequire(new URL('../../apps/api/package.json', import.meta.url));
@@ -14,15 +16,19 @@ const pg = require('pg');
 const { S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand } = require('@aws-sdk/client-s3');
 const dir = resolve('.qa/issue-209'), backups = resolve(dir, 'backups');
 const sha = data => createHash('sha256').update(data).digest('hex');
+const markerSql = `select json_build_object('records',count(*),'last',
+  (select id from public.attendance_records order by recorded_at desc,id desc limit 1))::text as marker
+  from public.attendance_records`;
 const namePattern = /^dev209-[0-9]{13}-[a-f0-9-]{36}\.aesgcm$/;
 const secret = JSON.parse(readFileSync(resolve(dir, 'secrets.json')));
-mkdirSync(backups, { recursive: true, mode: 0o700 }); chmodSync(backups, 0o700);
+const reading = ['audit-window', 'restore-check'].includes(process.argv[2]);
+if (!reading) { mkdirSync(backups, { recursive: true, mode: 0o700 }); chmodSync(backups, 0o700); }
 const keyPath = resolve(dir, 'backup.key');
-if (!existsSync(keyPath)) {
+if (!reading && !existsSync(keyPath)) {
   assert.equal(readdirSync(backups).filter(name => namePattern.test(name)).length, 0, 'No regenerar una clave perdida');
   writeFileSync(keyPath, randomBytes(32), { flag: 'wx', mode: 0o600 });
 }
-chmodSync(keyPath, 0o600);
+if (!reading) chmodSync(keyPath, 0o600);
 const key = readFileSync(keyPath), ownerId = sha(key);
 assert.equal(key.length, 32);
 const output = value => console.log(JSON.stringify(value));
@@ -40,6 +46,25 @@ async function ownedSource() {
   const data = JSON.parse(await command('docker', ['inspect', 'asisteam-dev209-postgres', 'asisteam-dev209-storage']));
   for (const item of data) assert.equal(item.Config.Labels['asisteam.development.issue'], '209');
 }
+function auditWindow() {
+  const schedule = JSON.parse(readFileSync(resolve(dir, 'backup-schedule.json')));
+  const log = readFileSync(resolve(dir, 'backup-scheduler.log'), 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
+  const result = measureWindow(schedule, log, entry => {
+    assert.match(entry.file, namePattern);
+    const bytes = readFileSync(resolve(backups, entry.file));
+    assert.equal(sha(bytes), entry.archiveSha256);
+    const payload = decrypt(bytes);
+    assert.equal(payload.createdAt, entry.createdAt);
+    assert.equal(sha(payload.dump), payload.dumpHash);
+    assert.equal(payload.dumpHash, entry.dumpSha256);
+    assert.equal(payload.objects.length, entry.objects);
+    for (const object of payload.objects) assert.equal(sha(Buffer.from(object.body, 'base64')), object.sha256);
+    return payload.createdAt;
+  });
+  result.auditedAt = new Date().toISOString();
+  save('window-audit.json', result);
+  output(result);
+}
 function storage() {
   return new S3Client({ region: 'us-east-1', endpoint: 'http://127.0.0.1:9049', forcePathStyle: true, credentials: { accessKeyId: secret.s3key, secretAccessKey: secret.s3secret } });
 }
@@ -52,13 +77,16 @@ async function inventory(client) {
   } while (ContinuationToken);
   return result.sort((a, b) => a.key.localeCompare(b.key));
 }
-async function backup() {
+async function backup({ expire = true } = {}) {
   await ownedSource();
   const lock = openSync(resolve(dir, 'backup-run.lock'), 'wx', 0o600); closeSync(lock);
   const s3 = storage(), start = performance.now();
   const db = new pg.Client({ connectionString: `postgresql://postgres:${secret.owner}@127.0.0.1:5449/asisteam_dev209` });
   try {
     await db.connect();
+    // The extra marker belongs only to a quiet rehearsal. A live scheduled
+    // snapshot can legitimately contain newer records than a preceding query.
+    const marker = expire ? null : (await db.query(markerSql)).rows[0].marker;
     await db.query('begin isolation level repeatable read read only');
     const snapshot = (await db.query('select pg_export_snapshot() as id')).rows[0].id;
     const ledger = (await db.query('select name,sha256 from db_migrations.ledger order by name')).rows;
@@ -68,12 +96,14 @@ async function backup() {
       const found = await s3.send(new GetObjectCommand({ Bucket: 'dev209-avatars', Key: item.key, IfMatch: item.etag }));
       const bytes = Buffer.from(await found.Body.transformToByteArray());
       assert.equal(bytes.length, item.bytes);
-      objects.push({ key: item.key, body: bytes.toString('base64'), sha256: sha(bytes), contentType: found.ContentType });
+      if (AVATAR_KEY.test(item.key)) assert.equal(found.Metadata?.sha256, sha(bytes));
+      objects.push({ key: item.key, body: bytes.toString('base64'), sha256: sha(bytes), contentType: found.ContentType, metadata: found.Metadata });
     }
     assert.deepEqual(await inventory(s3), before, 'Objetos cambiaron durante el backup');
     await db.query('commit');
     const createdAt = new Date().toISOString();
-    const payload = { schema: 1, ownerId, environment: 'dev209-local-persistent', createdAt, ledger, dump, dumpHash: sha(dump), objects };
+    const payload = { schema: 1, ownerId, environment: 'dev209-local-persistent', createdAt, ledger, dump, dumpHash: sha(dump), objects,
+      attendanceMarker: marker && JSON.parse(marker).last ? sha(marker) : null };
     const plain = Buffer.from(JSON.stringify(payload)); assert.ok(plain.length <= 64_000_000, 'Backup local excede límite');
     const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', key, iv);
     cipher.setAAD(Buffer.from('asisteam-dev209-backup-v1'));
@@ -83,7 +113,7 @@ async function backup() {
     writeFileSync(resolve(backups, filename), bytes, { mode: 0o600, flag: 'wx' });
     assert.equal(decrypt(bytes).dumpHash, payload.dumpHash);
     let removed = 0;
-    for (const name of readdirSync(backups).filter(name => namePattern.test(name))) {
+    for (const name of expire ? readdirSync(backups).filter(name => namePattern.test(name)) : []) {
       const path = resolve(backups, name); assert.ok(statSync(path).isFile());
       const previous = decrypt(readFileSync(path));
       if (Date.now() - Date.parse(previous.createdAt) > 30 * 86400_000) { unlinkSync(path); removed++; }
@@ -105,15 +135,33 @@ async function restoreCheck(filename) {
     await sql(fixture.name, 'dev209_restored', 'drop schema public;create schema extensions authorization asisteam_migrator;create extension pgcrypto with schema extensions;set role asisteam_migrator;' + payload.dump);
     const restored = normalizeDump(await command('docker', ['exec', fixture.name, 'pg_dump', '-U', 'postgres', '-d', 'dev209_restored', '--no-owner', '-n', 'public', '-n', 'app_private', '-n', 'db_migrations']));
     assert.equal(sha(restored), payload.dumpHash);
+    if (payload.attendanceMarker) {
+      const marker = (await sql(fixture.name, 'dev209_restored', markerSql + ';')).trim();
+      assert.equal(sha(marker), payload.attendanceMarker);
+    }
+    const restoredLedger = JSON.parse(await sql(fixture.name, 'dev209_restored',
+      'select json_agg(json_build_object(\'name\',name,\'sha256\',sha256) order by name) from db_migrations.ledger;'));
+    assert.deepEqual(restoredLedger, payload.ledger);
+    const references = JSON.parse(await sql(fixture.name, 'dev209_restored',
+      "select coalesce(json_agg(avatar_url),'[]') from public.users where avatar_url is not null;"));
+    const avatars = new Set();
     s3 = await storageFixture();
     for (const object of payload.objects) {
       const body = Buffer.from(object.body, 'base64'); assert.equal(sha(body), object.sha256);
-      await s3.storage.client.send(new PutObjectCommand({ Bucket: s3.storage.bucket, Key: object.key, Body: body, ContentType: object.contentType }));
+      await s3.storage.client.send(new PutObjectCommand({ Bucket: s3.storage.bucket, Key: object.key, Body: body, ContentType: object.contentType, Metadata: object.metadata }));
       const recovered = await s3.storage.client.send(new GetObjectCommand({ Bucket: s3.storage.bucket, Key: object.key }));
       assert.equal(sha(Buffer.from(await recovered.Body.transformToByteArray())), object.sha256);
+      if (AVATAR_KEY.test(object.key)) {
+        assert.equal(sha((await s3.storage.read(object.key)).bytes), object.sha256);
+        avatars.add('/profile/avatar/' + object.key);
+      }
     }
+    assert.ok(references.every(reference => avatars.has(reference)));
     const seconds = Number(((performance.now() - started) / 1000).toFixed(2)); assert.ok(seconds < 3600);
     const result = { check: 'dev209-isolated-restore', status: 'PASS', date: new Date().toISOString(), environment: payload.environment, archiveSha256: sha(bytes), fullLogicalDumpReconciled: true, migrationLedger: payload.ledger, objectsReconciled: payload.objects.length, corruptedCiphertextRejected: true, seconds, approvedRtoSeconds: 3600, approvedRpoSeconds: 900, sustainedRpo: 'PENDING', pitr: 'PENDING-on-persistent-destination', sourceReplaced: false };
+    result.referencedAvatars = references.length;
+    result.avatarsReadByApplication = avatars.size;
+    result.attendanceMarkerMatched = payload.attendanceMarker ? true : null;
     save('restore.json', result); output(result);
   } finally { s3?.stop(); await fixture.cleanup(); }
 }
@@ -123,18 +171,22 @@ async function schedule(until) {
   let stopped = false, timer, wake;
   const stop = () => { stopped = true; clearTimeout(timer); wake?.(); };
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, stop);
-  save('backup-schedule.json', { environment: 'dev209-local-persistent', startedAt: new Date().toISOString(), until: new Date(end).toISOString(), intervalSeconds: 900, retentionDays: 30, awakeOnly: true, sustainedRpo: 'PENDING' });
+  const start = Date.now();
   try {
-    while (!stopped && Date.now() < end) {
-      const next = Math.min(Date.now() + 900_000, end);
-      try { await backup(); } catch { output({ check: 'dev209-scheduled-backup', status: 'FAIL', date: new Date().toISOString() }); }
-      if (!stopped && Date.now() < end) await new Promise(resolveDelay => { wake = resolveDelay; timer = setTimeout(resolveDelay, Math.max(0, next - Date.now())); });
-    }
+    save('backup-schedule.json', { environment: 'dev209-local-persistent', startedAt: new Date(start).toISOString(), until: new Date(end).toISOString(), intervalSeconds, marginMs, retentionDays: 30, awakeOnly: true, sustainedRpo: 'PENDING' });
+    await runWindow({ start, end, now: Date.now, stopped: () => stopped,
+      sleep: ms => new Promise(resolveDelay => { wake = resolveDelay; timer = setTimeout(resolveDelay, ms); }),
+      capture: async () => {
+        try { await backup(); } catch { output({ check: 'dev209-scheduled-backup', status: 'FAIL', date: new Date().toISOString() }); }
+      },
+    });
   } finally { unlinkSync(path); output({ check: 'dev209-backup-window-ended', date: new Date().toISOString() }); }
 }
 try {
   if (process.argv[2] === 'backup') await backup();
+  else if (process.argv[2] === 'audit-window') auditWindow();
+  else if (process.argv[2] === 'rehearse') await restoreCheck(await backup({ expire: false }));
   else if (process.argv[2] === 'restore-check') await restoreCheck(process.argv[3] ?? '');
   else if (process.argv[2] === 'schedule-until') await schedule(process.argv[3] ?? '');
-  else throw new Error('Usar backup | restore-check ARCHIVO | schedule-until ISO');
+  else throw new Error('Usar backup | rehearse | audit-window | restore-check ARCHIVO | schedule-until ISO');
 } catch { output({ check: 'dev209-backup-operation', status: 'FAIL', diagnostic: 'Diagnóstico privado omitido' }); process.exitCode = 1; }

@@ -1,0 +1,88 @@
+{
+  "commit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "date": "2026-12-13T23:41:48.346Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "api-session-build",
+      "status": "PASS",
+      "seconds": 5.39
+    },
+    {
+      "check": "worker-build",
+      "status": "PASS",
+      "seconds": 0.92
+    },
+    {
+      "check": "web-static-auth-fixture-build",
+      "status": "PASS",
+      "seconds": 5.33
+    },
+    {
+      "check": "private-storage-fixture-build",
+      "status": "PASS",
+      "seconds": 0.3
+    },
+    {
+      "check": "independent-postgres-api-worker-types-backup-pitr",
+      "status": "PASS",
+      "seconds": 23.64
+    },
+    {
+      "check": "native-api-worker-all-integrations",
+      "status": "PASS",
+      "seconds": 50.6
+    },
+    {
+      "check": "static-social-auth-browser",
+      "status": "PASS",
+      "seconds": 4.24
+    },
+    {
+      "check": "portability-rehearsal",
+      "status": "PASS",
+      "seconds": 0.2
+    },
+    {
+      "check": "portability-no-omissions",
+      "status": "PASS"
+    },
+    {
+      "check": "portability-injected-failure",
+      "status": "FAIL",
+      "seconds": 1.82,
+      "expected": true
+    },
+    {
+      "check": "portability-cleanup-after-failure",
+      "status": "PASS"
+    },
+    {
+      "check": "pgtap-dashboard",
+      "status": "PASS",
+      "seconds": 1.95
+    },
+    {
+      "check": "pgtap-all-domain",
+      "status": "PASS",
+      "seconds": 6.43
+    },
+    {
+      "check": "sql-coverage-preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "product-integrations",
+      "status": "PASS",
+      "seconds": 40.44,
+      "tests": 84,
+      "omitted": 0
+    },
+    {
+      "check": "module-coverage-preserved",
+      "status": "PASS"
+    }
+  ]
+}
