@@ -60,3 +60,25 @@ export function measureWindow(schedule, log, authenticate) {
     failed, lastCompletionOverrunMs: Math.max(0, last - end), maxGapMs, gapsAbove900s: exceeding,
     cadence: exceeding || failed ? 'FAIL' : 'PASS', sustainedRpo: 'PENDING' };
 }
+
+// Conservative age bound from the first completed local archive. The
+// preceding snapshot is still the latest available while the next is written.
+export function snapshotCoverage(schedule, points) {
+  const start = Date.parse(schedule.startedAt), end = Date.parse(schedule.until);
+  assert.ok(points.length && end > start);
+  let previous, firstReady, maxAge = 0, lastReady = start;
+  for (const point of points) {
+    const floor = Date.parse(point.snapshotFloorAt), created = Date.parse(point.createdAt);
+    const ready = Date.parse(point.verifiedAt);
+    assert.ok(lastReady <= floor && floor <= created && created <= ready);
+    lastReady = ready;
+    if (ready > end) continue;
+    firstReady ??= ready;
+    if (previous !== undefined) maxAge = Math.max(maxAge, ready - previous);
+    previous = floor;
+  }
+  assert.ok(previous !== undefined);
+  maxAge = Math.max(maxAge, end - previous);
+  return { firstVerifiedAfterMs: firstReady - start, maxSnapshotAgeMs: maxAge,
+    afterFirstArchive: maxAge <= intervalSeconds * 1000 ? 'PASS' : 'FAIL' };
+}

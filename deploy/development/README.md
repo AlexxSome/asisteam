@@ -59,3 +59,33 @@ node deploy/development/backup.mjs rehearse
 - [Seguro] `audit-window` verifica el archivo de horario, el log JSON de la ventana y cada copia autenticada. `status` describe la integridad de la auditoría. Revisar siempre `cadence`, los huecos de inicio y cierre y `sustainedRpo`. El valor histórico de `cadence` es **FAIL**. La programación corregida fija los plazos al inicio y reserva 1 s dentro del objetivo de 900 s para absorber variaciones. Comprueba el reloj al despertar y evita acumular ejecuciones perdidas. Ese margen técnico no garantiza el RPO si el equipo duerme o el respaldo tarda más.
 
 [Seguro] Para los recorridos web y la carga, iniciar `serve` después de estos ensayos. Durante el diagnóstico, comprobar `/ready`, los eventos `worker_backlog` y `worker_tick`, el atraso, los reintentos y las conexiones por rol. Ante un atraso, comprobar primero la autoridad única y las reservas, recuperar el servicio y verificar un único efecto y resolución del indicador. Registrar hora, SHA, recuentos y estado del aviso a Alex sin adjuntar logs crudos. [Resultados y límites del ensayo](../../docs/migration/issue-209/2026-12-13/README.md).
+
+## Recuperación y alertas del 14 de diciembre
+
+[Seguro] La [bitácora del 14 de diciembre](../../docs/migration/issue-209/2026-12-14/README.md) conserva resultados y límites. Estas pruebas requieren `dev209-local-persistent` con marcadores de `verify-flows`, build verificado, PostgreSQL y almacenamiento local en ejecución. Detener primero `serve`, confirmar que no haya otros escritores ni tareas de respaldo y usar únicamente datos sintéticos.
+
+```sh
+node --test deploy/development/alerts.test.mjs deploy/development/window.test.mjs
+node deploy/development/verify-pitr.mjs
+node deploy/development/verify-observability.mjs
+node deploy/development/backup.mjs rehearse
+```
+
+- [Seguro] `verify-pitr` exige PostgreSQL 17 en modo primario, `wal_level=replica`, `archive_mode=off`, clúster exclusivo y sin sesiones cliente adicionales, réplicas, slots ni tablespaces propios. Comprueba el bloqueo del supervisor y la igualdad del binario del servidor. Crea un contenedor temporal sin red ni puertos, con directorios en memoria, y verifica la copia física con `pg_verifybackup`. En el origen inicia una sesión sintética, marca un punto de recuperación, revoca la sesión, marca otro y cierra un segmento WAL. Si ambas escrituras no caben en un único segmento, el ensayo se detiene.
+- [Seguro] La copia aislada se pausa en recuperación y solo lectura en cada punto. Compara recuentos, checksums de migraciones y el cambio de sesiones creadas y revocadas. La única autoridad sigue siendo el origen. El script retira su contenedor temporal sin promover la copia. Si falla, verificar el estado de la sesión de prueba y el bloqueo antes de reintentar. No borrar WAL del origen ni publicar bytes de la copia. La captura manual de un segmento no configura archivado continuo, recuperación de S3 ni custodia externa.
+- [Seguro] `verify-observability` verifica el estado de los jobs y las conexiones. Si la transición diaria ya está atrasada, ejecuta un único tick con el Worker del proyecto y comprueba el ledger. Exige ausencia de otro ejecutor, reservas incompletas, pupilos pendientes de mayoría y entregas pendientes. Si también se quiere ensayar el reinicio del Worker en la misma fecha, ejecutar primero `verify-worker`.
+- [Seguro] La sonda inicia una instancia temporal de Nest en loopback. Verifica `/ready`, repite con una base inexistente solo en esa instancia y vuelve a la configuración correcta. Ante un 503 revisar el acceso a la base y las conexiones antes de reiniciar el proceso afectado. La consola informa `ALERT` y `RESOLVED`. Las tres muestras agregadas quedan en `.qa/issue-209/observability.json`. Alertas técnicas de ensayo ante readiness distinto de 200, una sonda 5xx, tarea atrasada, bloqueada, fallida o con reintentos, cola de más de 600 s o conexiones desde el 80 %. Alex debe definir el canal operativo y dar acuse del aviso y la recuperación. La prueba no conecta Sentry ni mantiene un monitor después de salir.
+
+## Nueva observación de respaldo
+
+[Seguro] Ejecutar solo tras acordar una ventana nueva de 60 minutos con Alex. Mantener el Mac activo y Docker disponible. `observe-hour` comienza al invocarlo, registra el inicio y fin UTC, conserva el horario y el log históricos y comparte el bloqueo del scheduler. No aplicar en paralelo el comando `backup`, que sí ejecuta la expiración de archivos propios.
+
+```sh
+node deploy/development/backup.mjs observe-hour
+# Repetir solo la auditoría con el identificador observado, sin programar otro ensayo.
+node deploy/development/backup.mjs audit-window observation-<marca-de-tiempo>
+# Verificar el archivo más reciente del registro privado en recursos temporales.
+node deploy/development/backup.mjs restore-check dev209-<timestamp>-<uuid>.aesgcm
+```
+
+[Seguro] La observación conserva todas las copias antiguas y escribe un diario separado `.qa/issue-209/observation-<marca-de-tiempo>.jsonl`. Cada archivo incorpora una cota temporal previa al snapshot y el marcador de asistencia dentro de la misma transacción. Tras escribir y sincronizar la copia cifrada, vuelve a leerla y autenticarla antes de registrar `verifiedAt`. La auditoría final compara archivos y diario y calcula el primer retardo y la mayor antigüedad desde la primera copia verificada. Una interrupción, integridad inválida, hueco excesivo o antigüedad superior al objetivo impide el éxito de la observación. El reloj del host y el diario privado siguen siendo dependencias del ensayo. Se conserva `sustainedRpo=PENDING` para evitar extrapolar el resultado a otras horas o a una pérdida del equipo.

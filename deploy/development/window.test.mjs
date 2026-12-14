@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { measureWindow, runWindow } from './window.mjs';
+import { measureWindow, runWindow, snapshotCoverage } from './window.mjs';
 
 const date = ms => new Date(ms).toISOString();
 const environment = 'dev209-local-persistent';
@@ -8,6 +8,18 @@ const schedule = { environment, startedAt: date(0), until: date(1800000), interv
 const entry = ms => ({ check: 'dev209-encrypted-backup', environment, status: 'PASS', archiveSha256: String(ms), createdAt: date(ms) });
 const stop = { check: 'dev209-backup-window-ended', date: date(1800100) };
 const measure = entries => measureWindow(schedule, [...entries, stop], item => item.createdAt);
+
+test('counts time spent writing and verifying the next archive, including the final gap', () => {
+  const point = (floor, ready) => ({ snapshotFloorAt: date(floor), createdAt: date(floor + 1), verifiedAt: date(ready) });
+  const first = point(100, 200);
+  assert.deepEqual(snapshotCoverage(schedule, [first, point(900000, 900100)]),
+    { firstVerifiedAfterMs: 200, maxSnapshotAgeMs: 900000, afterFirstArchive: 'PASS' });
+  assert.equal(snapshotCoverage(schedule, [first, point(900000, 900101)]).afterFirstArchive, 'FAIL');
+  assert.equal(snapshotCoverage(schedule, [first, point(899999, 900100), point(1799999, 1800001)]).afterFirstArchive, 'FAIL');
+  for (const points of [[], [point(0, 0)], [first, first], [point(1799999, 1800001)]]) {
+    assert.throws(() => snapshotCoverage(schedule, points));
+  }
+});
 
 test('anchors future slots despite jitter, early timer wakeup and a short final interval', async () => {
   let clock = 0;
