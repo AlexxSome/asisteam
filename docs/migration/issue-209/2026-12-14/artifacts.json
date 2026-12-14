@@ -1,0 +1,74 @@
+{
+  "productSourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "environment": "dev209-local-persistent",
+  "node": "v24.16.0",
+  "pnpm": "10.33.2",
+  "platform": "darwin",
+  "arch": "arm64",
+  "web": {
+    "files": 69,
+    "bytes": 1046490,
+    "manifestSha256": "676b7189bbcd189cdd35a74a60946429284a3387a35486d4f1e3a6368734a670",
+    "artifactHash": "62f2305656ec29b37872a6216c8a75644966c2d33c31b5a12542bbb46eb9f41d"
+  },
+  "api": {
+    "files": 58,
+    "bytes": 266636,
+    "manifestSha256": "acd83e185ea2ad286e8823fdcb2dce6ae0c4960bbc3c25ab16a8f015f4afed82"
+  },
+  "worker": {
+    "files": 6,
+    "bytes": 14448,
+    "manifestSha256": "0e7a524f99c4578e5fe2eccc1dac1896d83da1e1b16905a81c68aa6f8025ca59"
+  },
+  "tooling": [
+    {
+      "path": "deploy/development/alerts.mjs",
+      "sha256": "ca6242d8bca4776fbff5ca63bb03f6d8365e29e4a35e928b43feb001d76c1518"
+    },
+    {
+      "path": "deploy/development/alerts.test.mjs",
+      "sha256": "4ec2df5f496e1877703fcdd4081fb73e8c9449a4fe18c0ea78faf84c65054f16"
+    },
+    {
+      "path": "deploy/development/backup.mjs",
+      "sha256": "df0a1a7285dc94505b8868afed4ccdb849a40000d1e77cbbf5cf07de9f5bb4d8"
+    },
+    {
+      "path": "deploy/development/load.mjs",
+      "sha256": "8d4fd6d517b413e3628f8adac78d8d2753781e6db358f6d1ce8d22a2f4936f2e"
+    },
+    {
+      "path": "deploy/development/local.mjs",
+      "sha256": "58913363f8ab8a09b1ff168b6ec5d0a7ca82987dde4b7415c64658833c7bec2b"
+    },
+    {
+      "path": "deploy/development/verify-access.mjs",
+      "sha256": "eda0edfde4bb07381b6dac46dd1fc6f802e58aef533d0a6dedee8b020f7dbb7e"
+    },
+    {
+      "path": "deploy/development/verify-flows.mjs",
+      "sha256": "0b25be317b6643525d676f134337381bf037ccf47790a576b9c8427f72bc6506"
+    },
+    {
+      "path": "deploy/development/verify-observability.mjs",
+      "sha256": "2c021cacdf93bb01016105970bb51c00fde0c1a01d4d9e828c8c27e5969a3eab"
+    },
+    {
+      "path": "deploy/development/verify-pitr.mjs",
+      "sha256": "19f0b7f4aa00e2c93ccf60a391e4a26cac07ce82cd769d089382d1e18822a970"
+    },
+    {
+      "path": "deploy/development/verify-worker.mjs",
+      "sha256": "d6e41919953cd4e798f7df68a8bbecffa90d92bab70724ad44d0663b5c9a5f8e"
+    },
+    {
+      "path": "deploy/development/window.mjs",
+      "sha256": "7e1a68bd89adc06ba0d34e8f31073c7f0c7128d31a46ff8e18e7e86dd42e3d22"
+    },
+    {
+      "path": "deploy/development/window.test.mjs",
+      "sha256": "45600b2a3d9b7fb59c3b6cf0d0ff267357c0bc36d795a04a32bd035cbc138ae5"
+    }
+  ]
+}

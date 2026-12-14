@@ -1,0 +1,55 @@
+{
+  "sourceCommit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "checkoutCommit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "date": "2026-12-14T13:29:23.719Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "technicalStatus": "PASS",
+  "acceptance": "NO-GO",
+  "suites": [
+    {
+      "suite": "checks",
+      "status": "PASS",
+      "tests": 657,
+      "omitted": 0
+    },
+    {
+      "suite": "backend",
+      "status": "PASS",
+      "tests": 84,
+      "omitted": 0
+    },
+    {
+      "suite": "staging",
+      "status": "PASS",
+      "tests": 0,
+      "omitted": 0
+    },
+    {
+      "suite": "extended",
+      "status": "PASS",
+      "tests": 111,
+      "omitted": 0
+    }
+  ],
+  "blockers": [
+    "agreed-representative-load-and-source-destination-http-baseline",
+    "external-test-provider-receipts",
+    "human-screen-reader-native-zoom-axe-incomplete-and-one-handed-attendance",
+    "operational-acceptance-MIG22"
+  ],
+  "load": {
+    "status": "PASS",
+    "activeAthletes": 500,
+    "attendanceRecords": 5000,
+    "cells": 8,
+    "requests": 192,
+    "maxP95Ms": 83.48
+  },
+  "bundle": {
+    "status": "PASS",
+    "budgetStatus": "PASS",
+    "initialGzipBytes": 200272,
+    "deltaInitialGzipBytes": 1154
+  }
+}

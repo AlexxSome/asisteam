@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "check": "dev209-encrypted-backup",
+  "environment": "dev209-local-persistent",
+  "createdAt": "2026-12-13T23:43:17.043Z",
+  "archiveSha256": "fba12b88e5b47149554657fd8f201b4556d74295c08fe51b664084245455dcf3",
+  "dumpSha256": "fe7b5c35acf43bf85bd8d142227cd94a868bbdb31a4dfe3c57777bc28b3a3a52",
+  "objects": 3,
+  "bytes": 1689470,
+  "seconds": 0.14,
+  "retentionDays": 30,
+  "expiredOwnedArchivesRemoved": 0,
+  "sustainedRpo": "PENDING"
+}

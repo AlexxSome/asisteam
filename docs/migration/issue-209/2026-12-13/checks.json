@@ -1,0 +1,83 @@
+{
+  "commit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "date": "2026-12-13T23:44:52.550Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "ci-runner-tests",
+      "status": "PASS",
+      "seconds": 0.34
+    },
+    {
+      "check": "lint",
+      "status": "PASS",
+      "seconds": 2.92
+    },
+    {
+      "check": "http-contract-generation",
+      "status": "PASS",
+      "seconds": 2.35
+    },
+    {
+      "check": "native-test-fixture-build",
+      "status": "PASS",
+      "seconds": 5.08
+    },
+    {
+      "check": "typecheck",
+      "status": "PASS",
+      "seconds": 5.65
+    },
+    {
+      "check": "build",
+      "status": "PASS",
+      "seconds": 5.51
+    },
+    {
+      "check": "vite-static-infrastructure",
+      "status": "PASS",
+      "seconds": 0.32
+    },
+    {
+      "check": "vite-bundle-baseline",
+      "status": "PASS",
+      "seconds": 0.29
+    },
+    {
+      "check": "product-runtime-retirement",
+      "status": "PASS",
+      "seconds": 0.23
+    },
+    {
+      "check": "core-unit",
+      "status": "PASS",
+      "seconds": 1.46,
+      "tests": 154,
+      "omitted": 0
+    },
+    {
+      "check": "web-unit",
+      "status": "PASS",
+      "seconds": 13.83,
+      "tests": 503,
+      "omitted": 0
+    },
+    {
+      "check": "worker-unit",
+      "status": "PASS",
+      "seconds": 0.24
+    },
+    {
+      "check": "api-unit",
+      "status": "PASS",
+      "seconds": 2.04
+    },
+    {
+      "check": "api-client-contract",
+      "status": "PASS",
+      "seconds": 0.79
+    }
+  ]
+}

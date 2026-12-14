@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "check": "authenticated-window-audit",
+  "environment": "dev209-local-persistent",
+  "startedAt": "2026-10-16T03:30:22.925Z",
+  "until": "2026-10-16T10:30:00.000Z",
+  "stoppedAt": "2026-10-16T10:30:00.353Z",
+  "authenticated": 29,
+  "insideWindow": 28,
+  "afterCutoff": 1,
+  "failed": 0,
+  "lastCompletionOverrunMs": 230,
+  "maxGapMs": 900087,
+  "gapsAbove900s": 15,
+  "cadence": "FAIL",
+  "sustainedRpo": "PENDING",
+  "auditedAt": "2026-12-13T23:43:16.718Z"
+}
