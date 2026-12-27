@@ -1,0 +1,11 @@
+{
+  "environment": "isolated-simulation",
+  "date": "2026-12-27T10:59:07.370Z",
+  "status": "PASS",
+  "liveDestinationUsed": false,
+  "encryptedSyntheticEntries": 720,
+  "duplicateFinishPrevented": true,
+  "missingArchiveIntervalMs": 1680000,
+  "gapRejected": true,
+  "modifiedArchiveRejected": true
+}

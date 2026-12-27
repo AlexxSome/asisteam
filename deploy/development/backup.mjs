@@ -2,13 +2,11 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
-import { appendFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSync, existsSync, chmodSync, openSync, closeSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, statfsSync, unlinkSync, existsSync, chmodSync, openSync, closeSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { command, sql, normalizeDump } from '../../packages/db/scripts/local.mjs';
-import { nativeBrowserDatabase } from '../../apps/api/test/native-browser-database.mjs';
-import { storageFixture } from '../../apps/api/test/storage-fixture.mjs';
 import { AVATAR_KEY } from '../../apps/api/dist/storage.js';
-import { intervalSeconds, marginMs, measureWindow, runWindow, snapshotCoverage } from './window.mjs';
+import { intervalSeconds, marginMs, measureWindow, runWindow, snapshotCoverage, weekMs, weekProgress, weekStepMs, weekTiming } from './window.mjs';
 
 process.chdir(new URL('../../', import.meta.url).pathname);
 const require = createRequire(new URL('../../apps/api/package.json', import.meta.url));
@@ -21,7 +19,7 @@ const markerSql = `select json_build_object('records',count(*),'last',
   from public.attendance_records`;
 const namePattern = /^dev209-[0-9]{13}-[a-f0-9-]{36}\.aesgcm$/;
 const secret = JSON.parse(readFileSync(resolve(dir, 'secrets.json')));
-const reading = ['audit-window', 'restore-check'].includes(process.argv[2]);
+const reading = ['audit-window', 'restore-check', 'week-restore', 'week-status', 'week-run', 'week-plan'].includes(process.argv[2]);
 if (!reading) { mkdirSync(backups, { recursive: true, mode: 0o700 }); chmodSync(backups, 0o700); }
 const keyPath = resolve(dir, 'backup.key');
 if (!reading && !existsSync(keyPath)) {
@@ -72,10 +70,11 @@ function auditWindow(observation) {
     return payload.createdAt;
   });
   if (observation) result.coverage = snapshotCoverage(schedule, points);
+  if (schedule.mode === 'week') result.week = weekProgress(Date.parse(schedule.startedAt), Date.parse(schedule.until), log.slice(0, -1));
   result.auditedAt = new Date().toISOString();
   save(observation ? observation + '-audit.json' : 'window-audit.json', result);
   output(result);
-  if (observation && (result.cadence !== 'PASS' || result.coverage.afterFirstArchive !== 'PASS')) process.exitCode = 1;
+  if (observation && (result.cadence !== 'PASS' || result.coverage.afterFirstArchive !== 'PASS' || result.week?.cadence === 'FAIL')) process.exitCode = 1;
 }
 function storage() {
   return new S3Client({ region: 'us-east-1', endpoint: 'http://127.0.0.1:9049', forcePathStyle: true, credentials: { accessKeyId: secret.s3key, secretAccessKey: secret.s3secret } });
@@ -89,9 +88,10 @@ async function inventory(client) {
   } while (ContinuationToken);
   return result.sort((a, b) => a.key.localeCompare(b.key));
 }
-async function backup({ expire = true, record = output } = {}) {
+async function backup({ expire = true, record = output, observation, deadline = Infinity } = {}) {
   await ownedSource();
-  const lock = openSync(resolve(dir, 'backup-run.lock'), 'wx', 0o600); closeSync(lock);
+  assert.ok(Date.now() < deadline);
+  const release = acquireLock('backup-run.lock', observation);
   const s3 = storage(), start = performance.now();
   const db = new pg.Client({ connectionString: `postgresql://postgres:${secret.owner}@127.0.0.1:5449/asisteam_dev209` });
   try {
@@ -135,9 +135,11 @@ async function backup({ expire = true, record = output } = {}) {
     if (record === output) save('backup.json', result);
     record(result);
     return filename;
-  } finally { await db.end(); s3.destroy(); unlinkSync(resolve(dir, 'backup-run.lock')); }
+  } finally { try { await db.end(); } finally { s3.destroy(); release(); } }
 }
 async function restoreCheck(filename) {
+  const { nativeBrowserDatabase } = await import('../../apps/api/test/native-browser-database.mjs');
+  const { storageFixture } = await import('../../apps/api/test/storage-fixture.mjs');
   assert.match(filename, namePattern); assert.equal(basename(filename), filename);
   const started = performance.now(), bytes = readFileSync(resolve(backups, filename));
   const payload = decrypt(bytes); assert.equal(sha(payload.dump), payload.dumpHash);
@@ -180,6 +182,125 @@ async function restoreCheck(filename) {
     save('restore.json', result); output(result);
   } finally { s3?.stop(); await fixture.cleanup(); }
 }
+function running(pid) {
+  assert.ok(Number.isSafeInteger(pid) && pid > 1);
+  try { process.kill(pid, 0); return true; }
+  catch (error) { if (error.code === 'ESRCH') return false; throw error; }
+}
+function acquireLock(name, observation) {
+  const path = resolve(dir, name);
+  if (observation && existsSync(path)) {
+    // Only a dead process from this exact week may leave a recoverable lock.
+    const previous = JSON.parse(readFileSync(path, 'utf8'));
+    assert.equal(previous.observation, observation);
+    assert.ok(!running(previous.pid));
+    unlinkSync(path);
+  }
+  const value = JSON.stringify({ observation, pid: process.pid });
+  writeFileSync(path, value, { mode: 0o600, flag: 'wx' });
+  return () => { if (readFileSync(path, 'utf8') === value) unlinkSync(path); };
+}
+function availableBytes() {
+  const fs = statfsSync(backups);
+  return fs.bavail * fs.bsize;
+}
+const reserveBytes = 2 * 1024 ** 3;
+function planWeek() {
+  assert.ok(!existsSync(resolve(dir, 'backup-schedule.lock')) && !existsSync(resolve(dir, 'backup-run.lock')));
+  const last = JSON.parse(readFileSync(resolve(dir, 'backup.json')));
+  assert.equal(last.environment, 'dev209-local-persistent');
+  assert.match(last.file, namePattern);
+  const bytes = readFileSync(resolve(backups, last.file));
+  assert.equal(sha(bytes), last.archiveSha256);
+  assert.equal(decrypt(bytes).dumpHash, last.dumpSha256);
+  const estimatedBytes = Math.ceil(weekMs / weekStepMs) * bytes.length;
+  const freeBytes = availableBytes();
+  assert.ok(freeBytes > reserveBytes + estimatedBytes);
+  const start = Date.now();
+  const plan = { mode: 'week', observation: 'observation-' + start, environment: last.environment,
+    startedAt: new Date(start).toISOString(), until: new Date(start + weekMs).toISOString(),
+    intervalSeconds, stepSeconds: weekStepMs / 1000, estimatedBytes, freeBytes, reserveBytes,
+    expiration: false, sustainedRpo: 'PENDING' };
+  writeFileSync(resolve(dir, plan.observation + '.jsonl'), JSON.stringify(plan) + '\n',
+    { flag: 'wx', mode: 0o600, flush: true });
+  output(plan);
+}
+async function week(observation, operation) {
+  assert.match(observation, /^observation-[0-9]{13}$/);
+  const path = resolve(dir, observation + '.jsonl');
+  const [plan, ...entries] = readFileSync(path, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  const start = Date.parse(plan.startedAt), end = start + weekMs;
+  assert.ok(plan.mode === 'week' && plan.environment === 'dev209-local-persistent' &&
+    plan.observation === observation && observation === 'observation-' + start);
+  assert.equal(Date.parse(plan.until), end);
+  const finished = entries.at(-1)?.check === 'dev209-backup-window-ended';
+  if (finished) entries.pop();
+  if (operation !== 'week-run') {
+    const latest = entries.findLast(row => row.check === 'dev209-encrypted-backup' && Date.parse(row.verifiedAt) <= end);
+    if (latest) {
+      assert.match(latest.file, namePattern);
+      const bytes = readFileSync(resolve(backups, latest.file));
+      assert.equal(sha(bytes), latest.archiveSha256);
+      const payload = decrypt(bytes);
+      assert.equal(sha(payload.dump), latest.dumpSha256);
+      assert.equal(payload.snapshotFloorAt, latest.snapshotFloorAt);
+    }
+    if (operation === 'week-restore') {
+      assert.ok(latest && latest.status === 'PASS');
+      await restoreCheck(latest.file);
+      return;
+    }
+    const lock = resolve(dir, 'backup-schedule.lock');
+    const holder = existsSync(lock) ? JSON.parse(readFileSync(lock)) : null;
+    let active = false;
+    if (holder?.observation === observation) {
+      try { active = running(holder.pid); }
+      catch (error) {
+        // A sandboxed status reader can inspect the journal without permission
+        // to signal launchd's child. Do not report the worker stopped or alive.
+        if (error.code !== 'EPERM') throw error;
+        active = null;
+      }
+    }
+    const progress = weekProgress(start, Date.now(), entries);
+    const audit = resolve(dir, observation + '-audit.json');
+    const result = finished && existsSync(audit) ? JSON.parse(readFileSync(audit)) : null;
+    output({ ...plan, freeBytes: availableBytes(), ...progress, active, finished,
+      latestAuthenticated: !!latest, checkedAt: new Date().toISOString(),
+      audit: result ? [result.status, result.cadence, result.coverage.afterFirstArchive, result.week.cadence]
+        .every(value => value === 'PASS') ? 'PASS' : 'FAIL' : 'PENDING' });
+    return;
+  }
+  if (finished) return;
+  const release = acquireLock('backup-schedule.lock', observation);
+  const record = entry => {
+    appendFileSync(path, JSON.stringify(entry) + '\n', { mode: 0o600, flush: true });
+    entries.push(entry);
+  };
+  let stopped = false, wake;
+  const stop = () => { stopped = true; wake?.(); };
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, stop);
+  try {
+    while (!stopped) {
+      const next = weekTiming(start, Date.now(), entries.at(-1));
+      if (next.action === 'end') {
+        record({ check: 'dev209-backup-window-ended', date: new Date().toISOString() });
+        auditWindow(observation);
+        break;
+      }
+      if (next.action === 'wait') {
+        await new Promise(done => { const timer = setTimeout(done, next.ms); wake = () => { clearTimeout(timer); done(); }; });
+        continue;
+      }
+      try {
+        assert.ok(availableBytes() > reserveBytes + 64000036);
+        await backup({ expire: false, observation, deadline: end, record });
+      } catch {
+        record({ check: 'dev209-scheduled-backup', status: 'FAIL', date: new Date().toISOString() });
+      }
+    }
+  } finally { release(); }
+}
 async function schedule(until, observe = false) {
   const start = Date.now(), end = observe ? start + 3600_000 : Date.parse(until);
   assert.ok(Number.isFinite(end) && end > start && end - start < 24 * 3600_000);
@@ -209,10 +330,12 @@ async function schedule(until, observe = false) {
 }
 try {
   if (process.argv[2] === 'backup') await backup();
+  else if (process.argv[2] === 'week-plan') planWeek();
+  else if (['week-run', 'week-status', 'week-restore'].includes(process.argv[2])) await week(process.argv[3], process.argv[2]);
   else if (process.argv[2] === 'audit-window') auditWindow(process.argv[3]);
   else if (process.argv[2] === 'observe-hour') await schedule(undefined, true);
   else if (process.argv[2] === 'rehearse') await restoreCheck(await backup({ expire: false }));
   else if (process.argv[2] === 'restore-check') await restoreCheck(process.argv[3] ?? '');
   else if (process.argv[2] === 'schedule-until') await schedule(process.argv[3] ?? '');
-  else throw new Error('Usar backup | rehearse | audit-window [ID] | observe-hour | restore-check ARCHIVO | schedule-until ISO');
+  else throw new Error('Usar backup | rehearse | audit-window [ID] | observe-hour | restore-check ARCHIVO | schedule-until ISO | week-plan | week-run ID | week-status ID | week-restore ID');
 } catch { output({ check: 'dev209-backup-operation', status: 'FAIL', diagnostic: 'Diagnóstico privado omitido' }); process.exitCode = 1; }

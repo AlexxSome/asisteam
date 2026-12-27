@@ -89,3 +89,61 @@ node deploy/development/backup.mjs restore-check dev209-<timestamp>-<uuid>.aesgc
 ```
 
 [Seguro] La observación conserva todas las copias antiguas y escribe un diario separado `.qa/issue-209/observation-<marca-de-tiempo>.jsonl`. Cada archivo incorpora una cota temporal previa al snapshot y el marcador de asistencia dentro de la misma transacción. Tras escribir y sincronizar la copia cifrada, vuelve a leerla y autenticarla antes de registrar `verifiedAt`. La auditoría final compara archivos y diario y calcula el primer retardo y la mayor antigüedad desde la primera copia verificada. Una interrupción, integridad inválida, hueco excesivo o antigüedad superior al objetivo impide el éxito de la observación. El reloj del host y el diario privado siguen siendo dependencias del ensayo. Se conserva `sustainedRpo=PENDING` para evitar extrapolar el resultado a otras horas o a una pérdida del equipo.
+
+## Semana autorizada del 27 de diciembre de 2026
+
+[Seguro] La prueba de respaldos de `dev209-local-persistent` quedó fijada del **27-12-2026 a las 07:50:39,519 al 03-01-2027 a las 07:50:39,519** en America/Santiago. El [registro inicial](../../docs/migration/issue-209/2026-12-27/README.md) contiene evidencia de arranque, reinicio y restauración. Esta sección usa el identificador del ensayo. Los nombres de las copias, archivos cifrados, clave, logs privados y rutas personales permanecen fuera de Git.
+
+[Seguro] El agente de usuario `launchd` ejecuta `week-run` con Node 24.16.0 desde su ubicación instalada y una copia de los guiones, módulos de Node, artefactos y herramientas de restauración en `.qa/dev209-week-20261227`. Esa copia comparte únicamente el directorio privado del destino a través del enlace `.qa/issue-209` bajo su raíz. Se puede cambiar de rama conservando las carpetas ignoradas. No limpiar `.qa`, desinstalar esa versión de Node, mover el repositorio ni reinicializar Docker durante la prueba.
+
+[Seguro] El plan creado por `week-plan` conserva la fecha de inicio, el final absoluto siete días después, una estimación de 720 archivos y la reserva mínima de 2 GiB. `week-run` espera 840 segundos desde el último snapshot antes de iniciar el siguiente, con 60 segundos de margen frente al objetivo de 900. Las capturas son de solo lectura de PostgreSQL y S3. Se verifican los archivos cifrados tras sincronizarlos y se conserva el marcador de asistencia. No se ejecuta la purga. No iniciar `backup`, otro scheduler ni otra ventana durante esta semana.
+
+[Seguro] Ante suspensión no se ejecutan respaldos hasta recuperar el Mac y Docker. El supervisor comprueba el reloj en intervalos de hasta 15 segundos durante la espera y hace una sola captura vencida al reanudar. Cada fallo queda en el diario y vuelve a intentarse tras un minuto, dentro del plazo. Al reiniciar el proceso o la sesión del Mac, solo recupera bloqueos de esta misma observación con PID comprobado como terminado. Una interrupción no amplía la ventana ni borra brechas. Al cumplirse el plazo deja de iniciar copias y audita los archivos. La configuración de `launchd` limita los reinicios tras error al período autorizado.
+
+### Consulta y respuesta ante incidencias
+
+[Seguro] Desde la raíz del repositorio, consultar el estado sin mostrar el diario. La primera asignación usa la versión instalada de Node del Mac de desarrollo.
+
+```sh
+NODE="$HOME/.local/share/fnm/node-versions/v24.16.0/installation/bin/node"
+R=.qa/dev209-week-20261227
+W=observation-1798368639519
+LABEL=cl.asisteam.dev209.backup-week-1798368639519
+"$NODE" "$R/deploy/development/backup.mjs" week-status "$W"
+```
+
+[Seguro] `active=null` significa que el lector no tiene permiso para consultar el PID. En ese caso revisar las fechas, `verified`, `latestAuthenticated`, `ageMs`, `failed`, `gapsAbove900s`, `maxAgeMs`, `cadence` y `finished`. Para confirmar el estado del agente desde la sesión del propietario, usar `launchctl print "gui/$(id -u)/$LABEL"` sin publicar su salida cruda. Ante fallo, dato no autenticado, antigüedad superior a 900.000 ms, reserva de espacio en riesgo o inactividad inesperada, informar a Alex por el chat con hora y contadores. Verificar Docker, espacio disponible, sesión y bloqueos. No borrar bloqueos de un proceso activo.
+
+[Seguro] Si el agente no está cargado y la ventana sigue abierta, comprobar primero que no haya otro ejecutor y que el plist de la sesión coincida con la copia instalada. Cargar únicamente el mismo agente mediante `launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LABEL.plist"`. Verificar el mismo identificador de prueba y la misma hora de término. No repetir `week-plan` para intentar corregir una brecha.
+
+### Cierre técnico de la semana
+
+[Seguro] Después del término, conservar las variables de la sección anterior y confirmar `finished=true`. La auditoría de integridad relee cada archivo, mientras que la consulta de estado solo autentica el más reciente. Registrar por separado la cadencia entre archivos, la antigüedad de cada snapshot hasta la verificación del siguiente y el hueco final. La restauración necesita Docker local y la imagen de almacenamiento `asisteam-storage-fixture:161` utilizada por el CI. La restauración sigue siendo útil aunque la auditoría indique FAIL de cadencia.
+
+```sh
+"$NODE" "$R/deploy/development/backup.mjs" audit-window "$W"
+"$NODE" "$R/deploy/development/backup.mjs" week-restore "$W"
+"$NODE" "$R/deploy/development/backup.mjs" week-status "$W"
+```
+
+[Seguro] El resumen de auditoría queda en `.qa/issue-209/observation-1798368639519-audit.json`. `week-restore` elige la última copia verificada dentro de la ventana y registra la restauración aislada en `.qa/issue-209/restore.json`. Revisar el dump, el ledger, el marcador, los objetos, los avatares y el tiempo medido. Si falta el cierre del diario, revisar si el proceso está activo. El mismo `week-run` con el identificador original, una vez vencido y sin otro ejecutor, puede finalizar la auditoría sin capturas nuevas.
+
+[Seguro] Una vez finalizada la ventana, retirar solo el agente de esta prueba. Este bloque verifica el cierre, rechaza cambios en el plist y conserva el archivo retirado en el directorio privado. La eliminación del registro de macOS no afecta a los volúmenes, archivos de respaldo ni al resto de la aplicación.
+
+```sh
+(
+  set -e
+  "$NODE" "$R/deploy/development/backup.mjs" week-status "$W" |
+    "$NODE" -e "let s='';process.stdin.on('data',v=>s+=v).on('end',()=>{const p=JSON.parse(s); if(!p.finished || p.active || Date.now()<Date.parse(p.until)) process.exit(1)})"
+  PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+  cmp "$PLIST" "$R/$LABEL.plist"
+  test ! -e "$R/$LABEL.retired.plist"
+  if launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; then
+    launchctl bootout "gui/$(id -u)/$LABEL"
+  fi
+  mv -n "$PLIST" "$R/$LABEL.retired.plist"
+  test ! -e "$PLIST"
+)
+```
+
+[Seguro] Entregar a Alex el informe y los enlaces a pendientes para su decisión explícita sobre desarrollo. El término de la ventana no aprueba #209 ni autoriza producción.

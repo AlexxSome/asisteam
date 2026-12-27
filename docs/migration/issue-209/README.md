@@ -6,11 +6,13 @@
 
 ## Seguimiento vigente
 
-[Seguro] El [ensayo del 14 de diciembre de 2026](2026-12-14/README.md) registra los diez pasos, la recuperación manual de PostgreSQL a dos puntos, la restauración lógica con objetos, el panel de alertas locales y evidencia adicional para la checklist. La [matriz de decisiones](2026-12-14/README.md#decisiones-de-cierre) indica lo que debe aceptar, comprobar o transferir Alex. Una nueva ventana de 60 minutos requiere autorización expresa. El archivado WAL continuo y la entrega automática de alertas permanecen pendientes.
+[Seguro] El [registro del 27 de diciembre de 2026](2026-12-27/README.md) documenta la semana autorizada de respaldos en `dev209-local-persistent`, del 27-12 al 03-01 a las 07:50:39,519 en Santiago. La [matriz de los diez pasos](2026-12-27/README.md#decisiones-y-responsables-por-paso) vincula los pendientes de proveedores, continuidad externa y revisión legal con [#245](https://github.com/AlexxSome/asisteam/issues/245), [#246](https://github.com/AlexxSome/asisteam/issues/246) y [#247](https://github.com/AlexxSome/asisteam/issues/247), asignados a Alex. El seguimiento visual continúa en #100 y #170. La aceptación final de desarrollo está pendiente.
+
+[Seguro] El [ensayo del 14 de diciembre de 2026](2026-12-14/README.md) registra la recuperación manual de PostgreSQL a dos puntos, la restauración lógica con objetos, el panel de alertas locales y evidencia adicional para la checklist. La ventana de una hora propuesta en esa fecha fue sustituida por la semana autorizada. El archivado WAL continuo y la entrega automática de alertas permanecen pendientes.
 
 [Seguro] El [ensayo del 13 de diciembre de 2026](2026-12-13/README.md) usa `develop@f7ad1027ad5caba7ed8e00511cf040b8d05e66b8` tras #243. Añade R1, V1–V6, COACH, recuperación de Auth, invitaciones, recuperación real del Worker y restauración con lectura de avatares. La ventana del 16 de octubre terminó. Se autenticaron 29 copias, con **FAIL de cadencia estricta** y RPO sostenido pendiente. La aceptación de Alex, los proveedores externos, la recepción de alertas y la revisión humana y legal permanecen pendientes en [#209](https://github.com/AlexxSome/asisteam/issues/209).
 
-[Seguro] Las secciones siguientes conservan los resultados históricos del 16 de octubre, incluidos los pendientes en aquella fecha. Las bitácoras del [13](2026-12-13/README.md) y del [14 de diciembre](2026-12-14/README.md) detallan los avances, los intentos fallidos y los límites.
+[Seguro] Las secciones siguientes conservan los resultados históricos del 16 de octubre, incluidos los pendientes en aquella fecha. Las bitácoras del [13](2026-12-13/README.md), [14](2026-12-14/README.md) y [27 de diciembre](2026-12-27/README.md) detallan los avances, los intentos fallidos y los límites.
 
 ## Artefacto y alcance del 16 de octubre de 2026
 

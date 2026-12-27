@@ -2,6 +2,50 @@ import assert from 'node:assert/strict';
 
 export const intervalSeconds = 900;
 export const marginMs = 1000;
+export const weekMs = 7 * 24 * 3600_000;
+export const weekStepMs = 840000;
+
+// A single absolute deadline survives restarts. Waiting briefly between clock
+// checks bounds the delay when the machine wakes after a missed capture.
+export function weekTiming(start, now, latest) {
+  const end = start + weekMs;
+  const due = !latest ? start : latest.status === 'FAIL'
+    ? Date.parse(latest.date) + 60000 : Date.parse(latest.snapshotFloorAt) + weekStepMs;
+  assert.ok(Number.isFinite(due) && due >= start);
+  if (now >= end) return { action: 'end' };
+  if (due <= now && now + marginMs <= end) return { action: 'capture' };
+  return { action: 'wait', ms: Math.min(15000, end - now, due > now ? due - now : end - now) };
+}
+
+export function weekProgress(start, now, entries) {
+  const end = start + weekMs, observed = Math.min(now, end);
+  let previous = start, floor = start, maxGapMs = 0, maxAgeMs = 0, gapsAbove900s = 0;
+  let verified = 0, failed = 0, late = 0;
+  const measure = at => {
+    assert.ok(at >= previous);
+    maxGapMs = Math.max(maxGapMs, at - previous);
+    maxAgeMs = Math.max(maxAgeMs, at - floor);
+    if (at - previous > intervalSeconds * 1000) gapsAbove900s++;
+  };
+  for (const entry of entries) {
+    if (entry.check === 'dev209-scheduled-backup' && entry.status === 'FAIL') { failed++; continue; }
+    assert.equal(entry.check, 'dev209-encrypted-backup');
+    assert.equal(entry.status, 'PASS');
+    const ready = Date.parse(entry.verifiedAt), snapshot = Date.parse(entry.snapshotFloorAt);
+    assert.ok(previous <= snapshot && snapshot <= ready);
+    if (ready > end) { late++; continue; }
+    measure(ready);
+    previous = ready;
+    floor = snapshot;
+    verified++;
+  }
+  measure(observed);
+  return { verified, failed, late, gapsAbove900s, maxGapMs, maxAgeMs,
+    lastVerifiedAt: verified ? new Date(previous).toISOString() : null,
+    ageMs: observed - floor, sustainedRpo: 'PENDING',
+    cadence: gapsAbove900s || failed || late || maxAgeMs > intervalSeconds * 1000 ? 'FAIL' :
+      observed < end ? 'PENDING' : 'PASS' };
+}
 // Keep a fixed time origin. Skip missed slots after sleep, never enqueue a
 // burst, and re-check the deadline even when a timer resolves early.
 export async function runWindow({ start, end, now, stopped, sleep, capture }) {
@@ -27,7 +71,8 @@ export function measureWindow(schedule, log, authenticate) {
   const start = Date.parse(schedule.startedAt), end = Date.parse(schedule.until);
   assert.equal(schedule.environment, 'dev209-local-persistent');
   assert.equal(schedule.intervalSeconds, intervalSeconds);
-  assert.ok(end > start && end - start <= 86400000);
+  assert.ok(end > start && (end - start <= 86400000 ||
+    (schedule.mode === 'week' && end - start === weekMs)));
   assert.equal(log.at(-1)?.check, 'dev209-backup-window-ended');
   const stopped = Date.parse(log.at(-1).date);
   assert.ok(stopped >= end);

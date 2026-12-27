@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { measureWindow, runWindow, snapshotCoverage } from './window.mjs';
+import { measureWindow, runWindow, snapshotCoverage, weekMs, weekProgress, weekStepMs, weekTiming } from './window.mjs';
 
 const date = ms => new Date(ms).toISOString();
 const environment = 'dev209-local-persistent';
@@ -8,6 +8,38 @@ const schedule = { environment, startedAt: date(0), until: date(1800000), interv
 const entry = ms => ({ check: 'dev209-encrypted-backup', environment, status: 'PASS', archiveSha256: String(ms), createdAt: date(ms) });
 const stop = { check: 'dev209-backup-window-ended', date: date(1800100) };
 const measure = entries => measureWindow(schedule, [...entries, stop], item => item.createdAt);
+
+const capture = ms => ({ ...entry(ms + 150), snapshotFloorAt: date(ms), verifiedAt: date(ms + 200) });
+test('one seven-day deadline, no burst after sleep and preserved gaps after restarting', () => {
+  const first = capture(0);
+  assert.equal(weekTiming(0, 0).action, 'capture');
+  assert.deepEqual(weekTiming(0, 10000, first), { action: 'wait', ms: 15000 });
+  assert.equal(weekTiming(0, 3600000, first).action, 'capture');
+  const resumed = capture(3600000);
+  assert.equal(weekTiming(0, 3600300, resumed).action, 'wait');
+  const report = weekProgress(0, 3600400, [first, resumed]);
+  assert.equal(report.gapsAbove900s, 1);
+  assert.equal(report.maxGapMs, 3600000);
+  assert.equal(report.cadence, 'FAIL');
+  assert.equal(weekTiming(0, weekMs - 1, first).action, 'wait');
+  assert.equal(weekTiming(0, weekMs, first).action, 'end');
+  assert.equal(weekTiming(0, weekMs + 4000000).action, 'end');
+});
+test('authenticates 720 simulated slots and never declares an incomplete week complete', () => {
+  const all = Array.from({ length: 720 }, (_, i) => capture(i * weekStepMs));
+  assert.equal(weekProgress(0, weekMs - 1, all).cadence, 'PENDING');
+  const complete = weekProgress(0, weekMs, all);
+  assert.equal(complete.cadence, 'PASS');
+  assert.equal(complete.maxAgeMs, weekStepMs + 200);
+  const weekly = { ...schedule, mode: 'week', until: date(weekMs) };
+  const log = [...all, { ...stop, date: date(weekMs) }];
+  assert.equal(measureWindow(weekly, log, item => item.createdAt).authenticated, 720);
+  assert.throws(() => measureWindow({ ...weekly, until: date(weekMs + 1) }, log, item => item.createdAt));
+  const fail = { check: 'dev209-scheduled-backup', status: 'FAIL', date: date(weekStepMs) };
+  assert.equal(weekTiming(0, weekStepMs + 59000, fail).action, 'wait');
+  assert.equal(weekTiming(0, weekStepMs + 60000, fail).action, 'capture');
+  assert.equal(weekProgress(0, weekStepMs, [all[0], fail]).cadence, 'FAIL');
+});
 
 test('counts time spent writing and verifying the next archive, including the final gap', () => {
   const point = (floor, ready) => ({ snapshotFloorAt: date(floor), createdAt: date(floor + 1), verifiedAt: date(ready) });

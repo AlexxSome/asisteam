@@ -1,0 +1,166 @@
+{
+  "sourceCommit": "caa72c17d0cb02e1744b1073f0e5f57c7a223154",
+  "environment": "local-synthetic",
+  "verifiedAt": "2026-12-27T11:03:35.967Z",
+  "node": "v24.16.0",
+  "pnpm": "10.33.2",
+  "platform": "darwin",
+  "arch": "arm64",
+  "reports": [
+    {
+      "name": "checks",
+      "startedAt": "2026-12-27T10:53:19.409Z",
+      "exitCode": 0,
+      "passed": 14,
+      "injectedFailures": [],
+      "tests": [
+        {
+          "check": "core-unit",
+          "tests": 154,
+          "omitted": 0
+        },
+        {
+          "check": "web-unit",
+          "tests": 503,
+          "omitted": 0
+        }
+      ]
+    },
+    {
+      "name": "backend",
+      "startedAt": "2026-12-27T10:54:04.731Z",
+      "exitCode": 0,
+      "passed": 15,
+      "injectedFailures": [
+        "portability-injected-failure"
+      ],
+      "tests": [
+        {
+          "check": "product-integrations",
+          "tests": 84,
+          "omitted": 0
+        }
+      ]
+    },
+    {
+      "name": "controlled-failure",
+      "startedAt": "2026-12-27T10:57:06.281Z",
+      "exitCode": 0,
+      "passed": 2,
+      "injectedFailures": [
+        "controlled-pgtap-failure",
+        "controlled-type-failure",
+        "controlled-runtime-retirement-failure",
+        "controlled-next-retirement-failure"
+      ],
+      "tests": []
+    },
+    {
+      "name": "staging",
+      "startedAt": "2026-12-27T10:57:17.583Z",
+      "exitCode": 0,
+      "passed": 52,
+      "injectedFailures": [
+        "staging-deploy"
+      ],
+      "tests": []
+    },
+    {
+      "name": "extended",
+      "startedAt": "2026-12-27T10:58:25.628Z",
+      "exitCode": 0,
+      "passed": 7,
+      "injectedFailures": [],
+      "tests": [
+        {
+          "check": "playwright-nest-domain-responsive-axe",
+          "tests": 68,
+          "omitted": 0
+        },
+        {
+          "check": "playwright-vite-static-parity",
+          "tests": 42,
+          "omitted": 0
+        },
+        {
+          "check": "playwright-transport-faults",
+          "tests": 1,
+          "omitted": 0
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "sourceCommit": "caa72c17d0cb02e1744b1073f0e5f57c7a223154",
+    "checkoutCommit": "caa72c17d0cb02e1744b1073f0e5f57c7a223154",
+    "date": "2026-12-27T11:03:32.795Z",
+    "node": "v24.16.0",
+    "environment": "local-synthetic",
+    "technicalStatus": "PASS",
+    "acceptance": "NO-GO",
+    "suites": [
+      {
+        "suite": "checks",
+        "status": "PASS",
+        "tests": 657,
+        "omitted": 0
+      },
+      {
+        "suite": "backend",
+        "status": "PASS",
+        "tests": 84,
+        "omitted": 0
+      },
+      {
+        "suite": "staging",
+        "status": "PASS",
+        "tests": 0,
+        "omitted": 0
+      },
+      {
+        "suite": "extended",
+        "status": "PASS",
+        "tests": 111,
+        "omitted": 0
+      }
+    ],
+    "blockers": [
+      "agreed-representative-load-and-source-destination-http-baseline",
+      "external-test-provider-receipts",
+      "human-screen-reader-native-zoom-axe-incomplete-and-one-handed-attendance",
+      "operational-acceptance-MIG22"
+    ],
+    "load": {
+      "status": "PASS",
+      "activeAthletes": 500,
+      "attendanceRecords": 5000,
+      "cells": 8,
+      "requests": 192,
+      "maxP95Ms": 109.24
+    },
+    "bundle": {
+      "status": "PASS",
+      "budgetStatus": "PASS",
+      "initialGzipBytes": 200272,
+      "deltaInitialGzipBytes": 1154
+    }
+  },
+  "required": {
+    "jobs": {
+      "CHECKS": "success",
+      "BACKEND": "success",
+      "STAGING": "success",
+      "EXTENDED": "success",
+      "QUALIFICATION": "success"
+    },
+    "exitCode": 0,
+    "status": "PASS"
+  },
+  "domainSuites": 40,
+  "domainAssertions": 1646,
+  "guards": 50,
+  "metricCases": 9,
+  "operatorTests": 9,
+  "developmentAcceptance": "PENDING",
+  "production": "NO-GO"
+}
