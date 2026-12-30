@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "environment": "dev209-local-persistent",
+  "date": "2026-12-14T13:24:21.806Z",
+  "recovery": {
+    "accepted": 10,
+    "next": 429,
+    "externalRequests": 0
+  },
+  "httpStatusCounts": {
+    "200": 10,
+    "429": 1
+  },
+  "canariesAbsent": true,
+  "aggregate": {
+    "credentials": 29,
+    "argon2id": 29,
+    "terms": 29,
+    "versionedAndDated": 29,
+    "attendance": 5044,
+    "datedAndAttributed": 5044,
+    "activeMinorMembershipsWithoutEffectiveConsent": 0
+  }
+}

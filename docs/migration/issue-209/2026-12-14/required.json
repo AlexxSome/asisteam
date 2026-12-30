@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "environment": "local-synthetic",
+  "date": "2026-12-14T13:29:27.936Z",
+  "jobs": {
+    "CHECKS": "success",
+    "BACKEND": "success",
+    "STAGING": "success",
+    "EXTENDED": "success",
+    "QUALIFICATION": "success"
+  },
+  "controlledFailuresDetected": 4,
+  "domainSuites": 40,
+  "domainAssertions": 1646,
+  "guards": 50,
+  "metricCases": 9,
+  "operatorTests": 7,
+  "required": "PASS",
+  "developmentAcceptance": "PENDING",
+  "production": "NO-GO"
+}

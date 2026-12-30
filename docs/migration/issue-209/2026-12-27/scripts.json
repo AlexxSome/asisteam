@@ -1,0 +1,20 @@
+[
+  {
+    "path": "deploy/development/backup.mjs",
+    "sha256": "9f90398ed210494220b07c07689ddd6488729036cc155ee27bf56e74d87a4b3d",
+    "verifiedAgainstCI": true,
+    "verifiedAgainstRunningCopy": true
+  },
+  {
+    "path": "deploy/development/window.mjs",
+    "sha256": "b629588ecdb7d9bd71e42fc315a64f2f65bfe23457866ef59b1e0c87bd9cfed6",
+    "verifiedAgainstCI": true,
+    "verifiedAgainstRunningCopy": true
+  },
+  {
+    "path": "deploy/development/window.test.mjs",
+    "sha256": "81fa52f4830abd6ea35776b91a4cdf1226ad46039f607bcac2278b024d2671be",
+    "verifiedAgainstCI": true,
+    "verifiedAgainstRunningCopy": null
+  }
+]

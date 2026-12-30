@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "date": "2026-12-13T23:42:43.809Z",
+  "environment": "dev209-local-persistent",
+  "mailTransport": "simulated",
+  "passwordBreachCheck": "simulated",
+  "externalReceipts": "PENDING",
+  "checks": [
+    {
+      "check": "adult-terms-dual-role-defaults-and-cross-tenant-404",
+      "status": "PASS"
+    },
+    {
+      "check": "minor-pending-hidden-422-twice-consent-then-admin-approval",
+      "status": "PASS"
+    },
+    {
+      "check": "history-77.8-null-four-toggle-combinations-coach-v5-recorded-by",
+      "status": "PASS"
+    },
+    {
+      "check": "guardian-history-v3-denied-at-18-after-admin-review-consent-history-preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "private-avatar-owner-200-outsider-404-anonymous-403",
+      "status": "PASS"
+    },
+    {
+      "check": "managed-login-denied-directed-claim-retains-id-history-replay-denied-invite-expired",
+      "status": "PASS"
+    },
+    {
+      "check": "recovery-one-use-previous-session-revoked-login-rate-limit-429",
+      "status": "PASS"
+    },
+    {
+      "check": "safe-logger-synthetic-canaries",
+      "status": "PASS"
+    }
+  ]
+}

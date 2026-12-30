@@ -1,0 +1,45 @@
+{
+  "commit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "sourceCommit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "date": "2026-12-14T13:24:07.647Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "probe-type-baseline",
+      "status": "PASS",
+      "seconds": 0.47
+    },
+    {
+      "check": "controlled-pgtap-failure",
+      "status": "FAIL",
+      "seconds": 1.96,
+      "expected": true
+    },
+    {
+      "check": "controlled-type-failure",
+      "status": "FAIL",
+      "seconds": 1.09,
+      "errorCodes": [
+        "TS2322"
+      ],
+      "expected": true
+    },
+    {
+      "check": "controlled-runtime-retirement-failure",
+      "status": "FAIL",
+      "seconds": 0.17,
+      "expected": true
+    },
+    {
+      "check": "controlled-next-retirement-failure",
+      "status": "FAIL",
+      "seconds": 0.17,
+      "expected": true
+    },
+    {
+      "check": "controlled-failure-detected",
+      "status": "PASS"
+    }
+  ]
+}

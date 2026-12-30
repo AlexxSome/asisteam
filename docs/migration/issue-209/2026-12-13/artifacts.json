@@ -1,0 +1,58 @@
+{
+  "productSourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "environment": "dev209-local-persistent",
+  "node": "v24.16.0",
+  "pnpm": "10.33.2",
+  "platform": "darwin",
+  "arch": "arm64",
+  "web": {
+    "files": 69,
+    "bytes": 1046490,
+    "manifestSha256": "676b7189bbcd189cdd35a74a60946429284a3387a35486d4f1e3a6368734a670",
+    "artifactHash": "62f2305656ec29b37872a6216c8a75644966c2d33c31b5a12542bbb46eb9f41d"
+  },
+  "api": {
+    "files": 58,
+    "bytes": 266636,
+    "manifestSha256": "acd83e185ea2ad286e8823fdcb2dce6ae0c4960bbc3c25ab16a8f015f4afed82"
+  },
+  "worker": {
+    "files": 6,
+    "bytes": 14448,
+    "manifestSha256": "0e7a524f99c4578e5fe2eccc1dac1896d83da1e1b16905a81c68aa6f8025ca59"
+  },
+  "tooling": [
+    {
+      "path": "deploy/development/local.mjs",
+      "sha256": "58913363f8ab8a09b1ff168b6ec5d0a7ca82987dde4b7415c64658833c7bec2b"
+    },
+    {
+      "path": "deploy/development/verify-flows.mjs",
+      "sha256": "0b25be317b6643525d676f134337381bf037ccf47790a576b9c8427f72bc6506"
+    },
+    {
+      "path": "deploy/development/load.mjs",
+      "sha256": "8d4fd6d517b413e3628f8adac78d8d2753781e6db358f6d1ce8d22a2f4936f2e"
+    },
+    {
+      "path": "deploy/development/backup.mjs",
+      "sha256": "9ed4a026ed93c2311f934535b5237beb70df20dec23865585cc48720efefa08b"
+    },
+    {
+      "path": "deploy/development/window.mjs",
+      "sha256": "145edebb075532e708a09b194224cf337c4f9cdeca9ccce30487d000eb0124f8"
+    },
+    {
+      "path": "deploy/development/window.test.mjs",
+      "sha256": "4e47d94d354ac6d818b1f98f44fd032cad9c6d63f2c65a1661f5b24ba73948f4"
+    },
+    {
+      "path": "deploy/development/verify-access.mjs",
+      "sha256": "eda0edfde4bb07381b6dac46dd1fc6f802e58aef533d0a6dedee8b020f7dbb7e"
+    },
+    {
+      "path": "deploy/development/verify-worker.mjs",
+      "sha256": "d6e41919953cd4e798f7df68a8bbecffa90d92bab70724ad44d0663b5c9a5f8e"
+    }
+  ]
+}

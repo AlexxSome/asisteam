@@ -1,0 +1,87 @@
+{
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "date": "2026-12-13T23:42:00.787Z",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "vanilla-postgres17-with-pgtap-fixture",
+      "status": "PASS",
+      "seconds": 0.344
+    },
+    {
+      "check": "isolated-destination-and-wal-archiving",
+      "status": "PASS",
+      "seconds": 3.871
+    },
+    {
+      "check": "clean-baseline-with-deploy-role-and-ledger",
+      "status": "PASS",
+      "seconds": 0.081
+    },
+    {
+      "check": "pgtap-destination-policies-and-invariants",
+      "status": "PASS",
+      "seconds": 0.179
+    },
+    {
+      "check": "persistence-types-and-migration-hashes-independent",
+      "status": "PASS",
+      "seconds": 0.077
+    },
+    {
+      "check": "native-identities-and-http-api-with-minimal-roles",
+      "status": "PASS",
+      "seconds": 0.234
+    },
+    {
+      "check": "canonical-history-minors-consents-metrics-and-rls",
+      "status": "PASS",
+      "seconds": 0.068
+    },
+    {
+      "check": "worker-native-claims-and-durable-ledger",
+      "status": "PASS",
+      "seconds": 0.014
+    },
+    {
+      "check": "destination-security-parity-concurrent-load-500ms",
+      "status": "PASS",
+      "seconds": 5.666
+    },
+    {
+      "check": "static-chromium-native-auth-independent-database",
+      "status": "PASS",
+      "seconds": 4.071
+    },
+    {
+      "check": "pool-concurrency-and-connection-budget",
+      "status": "PASS",
+      "seconds": 0.18
+    },
+    {
+      "check": "cutover-abort-post-write-reconciliation-and-forward-recovery",
+      "status": "PASS",
+      "seconds": 2.78
+    },
+    {
+      "check": "logical-backup-restore-all-table-and-group-reconciliation",
+      "status": "PASS",
+      "seconds": 0.486
+    },
+    {
+      "check": "physical-basebackup-and-point-in-time-recovery",
+      "status": "PASS",
+      "seconds": 4.568
+    },
+    {
+      "check": "owned-resources-cleanup",
+      "status": "PASS",
+      "seconds": 0.479
+    }
+  ],
+  "pgtapCases": 50,
+  "canonicalMetricCases": 9,
+  "catalogDifferences": [],
+  "domainAssertions": 1646,
+  "domainSuites": 40
+}

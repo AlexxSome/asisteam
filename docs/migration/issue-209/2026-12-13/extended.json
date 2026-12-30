@@ -1,0 +1,50 @@
+{
+  "commit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "date": "2026-12-13T23:45:09.313Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "chromium-install",
+      "status": "PASS",
+      "seconds": 0.46
+    },
+    {
+      "check": "nest-domain-build",
+      "status": "PASS",
+      "seconds": 0.23
+    },
+    {
+      "check": "vite-static-build",
+      "status": "PASS",
+      "seconds": 3.72
+    },
+    {
+      "check": "private-storage-fixture-build",
+      "status": "PASS",
+      "seconds": 0.26
+    },
+    {
+      "check": "playwright-nest-domain-responsive-axe",
+      "status": "PASS",
+      "seconds": 176.02,
+      "tests": 68,
+      "omitted": 0
+    },
+    {
+      "check": "playwright-vite-static-parity",
+      "status": "PASS",
+      "seconds": 84.59,
+      "tests": 42,
+      "omitted": 0
+    },
+    {
+      "check": "playwright-transport-faults",
+      "status": "PASS",
+      "seconds": 10.15,
+      "tests": 1,
+      "omitted": 0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-13T23:45:11.906Z",
+  "environment": "dev209-local-persistent",
+  "status": "PASS",
+  "chromium": "153.0.8010.12",
+  "viewport": [
+    375,
+    812
+  ],
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "artifactHash": "62f2305656ec29b37872a6216c8a75644966c2d33c31b5a12542bbb46eb9f41d",
+  "localRequestsOnly": true,
+  "groupVisible": true,
+  "opaqueHttpOnlySameSiteLax": true,
+  "documentCookieHidden": true,
+  "noHorizontalOverflow": true
+}

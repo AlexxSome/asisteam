@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "environment": "local-synthetic",
+  "date": "2026-12-13T23:49:55.085Z",
+  "jobs": {
+    "CHECKS": "success",
+    "BACKEND": "success",
+    "STAGING": "success",
+    "EXTENDED": "success",
+    "QUALIFICATION": "success"
+  },
+  "controlledFailuresDetected": 4,
+  "required": "PASS",
+  "developmentAcceptance": "PENDING",
+  "production": "NO-GO"
+}

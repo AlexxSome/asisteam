@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-13T23:31:49.758Z",
+  "environment": "dev209-local-persistent",
+  "status": "PASS",
+  "activeAthletes": 500,
+  "attendanceRecords": 5000,
+  "period": "season",
+  "pageSize": 100,
+  "apiPool": 2,
+  "referencePool": 2,
+  "requests": 192,
+  "adoptedP95Ms": 500,
+  "rows": [
+    {
+      "operation": "report",
+      "transport": "canonical-sql",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 37.19,
+      "p95Ms": 360.35
+    },
+    {
+      "operation": "report",
+      "transport": "canonical-sql",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 79.63,
+      "p95Ms": 403.61
+    },
+    {
+      "operation": "report",
+      "transport": "nest-http",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 43.26,
+      "p95Ms": 394.17
+    },
+    {
+      "operation": "report",
+      "transport": "nest-http",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 96.43,
+      "p95Ms": 424.78
+    },
+    {
+      "operation": "stats",
+      "transport": "canonical-sql",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 22.74,
+      "p95Ms": 27.08
+    },
+    {
+      "operation": "stats",
+      "transport": "canonical-sql",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 47.62,
+      "p95Ms": 99.45
+    },
+    {
+      "operation": "stats",
+      "transport": "nest-http",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 27.46,
+      "p95Ms": 32.85
+    },
+    {
+      "operation": "stats",
+      "transport": "nest-http",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "p50Ms": 42.46,
+      "p95Ms": 68.35
+    }
+  ],
+  "resources": {
+    "before": {
+      "cpu": "1.65%",
+      "memory": "45.38MiB / 1GiB"
+    },
+    "after": {
+      "cpu": "0.72%",
+      "memory": "301.8MiB / 1GiB"
+    }
+  },
+  "connections": [
+    {
+      "application_name": "",
+      "connections": 3
+    },
+    {
+      "application_name": "asisteam-api",
+      "connections": 2
+    },
+    {
+      "application_name": "asisteam-worker",
+      "connections": 1
+    }
+  ],
+  "productionSla": false
+}

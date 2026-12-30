@@ -1,0 +1,95 @@
+{
+  "status": "PASS",
+  "environment": "dev209-local-persistent",
+  "day": "2026-12-27",
+  "timezone": "America/Santiago",
+  "samples": [
+    {
+      "date": "2026-12-27T10:46:43.853Z",
+      "readiness": 200,
+      "http5xx": 0,
+      "connections": 2,
+      "limit": 100,
+      "overdue": true,
+      "blocked": 0,
+      "failed": 0,
+      "retries": 0,
+      "pending": 0,
+      "oldestSeconds": 0,
+      "active": [
+        "worker"
+      ],
+      "events": [
+        {
+          "signal": "worker",
+          "state": "ALERT"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27T10:46:43.904Z",
+      "readiness": 503,
+      "http5xx": 1,
+      "connections": 1,
+      "limit": 100,
+      "overdue": false,
+      "blocked": 0,
+      "failed": 0,
+      "retries": 0,
+      "pending": 0,
+      "oldestSeconds": 0,
+      "active": [
+        "readiness",
+        "http5xx"
+      ],
+      "events": [
+        {
+          "signal": "readiness",
+          "state": "ALERT"
+        },
+        {
+          "signal": "http5xx",
+          "state": "ALERT"
+        },
+        {
+          "signal": "worker",
+          "state": "RESOLVED"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27T10:46:43.915Z",
+      "readiness": 200,
+      "http5xx": 0,
+      "connections": 2,
+      "limit": 100,
+      "overdue": false,
+      "blocked": 0,
+      "failed": 0,
+      "retries": 0,
+      "pending": 0,
+      "oldestSeconds": 0,
+      "active": [],
+      "events": [
+        {
+          "signal": "readiness",
+          "state": "RESOLVED"
+        },
+        {
+          "signal": "http5xx",
+          "state": "RESOLVED"
+        }
+      ]
+    }
+  ],
+  "daily": {
+    "attempts": 1,
+    "done": true,
+    "effects": 1
+  },
+  "workerInvoked": true,
+  "logCanariesAbsent": true,
+  "channel": "local-console",
+  "automaticExternalDelivery": false,
+  "operatorAcknowledgment": "PENDING"
+}

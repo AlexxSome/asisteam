@@ -1,0 +1,255 @@
+{
+  "commit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "date": "2026-12-13T23:44:15.444Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "synthetic-external-secrets",
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "check": "api-container-build",
+      "status": "PASS",
+      "seconds": 18.38
+    },
+    {
+      "check": "api-image-id",
+      "status": "PASS",
+      "seconds": 0.06
+    },
+    {
+      "check": "staging-deploy",
+      "status": "PASS",
+      "seconds": 6.5
+    },
+    {
+      "check": "staging-role-query",
+      "status": "PASS",
+      "seconds": 0.11
+    },
+    {
+      "check": "staging-role-separation",
+      "status": "PASS"
+    },
+    {
+      "check": "second-artifact-build",
+      "status": "PASS",
+      "seconds": 0.51
+    },
+    {
+      "check": "second-image-id",
+      "status": "PASS",
+      "seconds": 0.05
+    },
+    {
+      "check": "distinct-artifacts",
+      "status": "PASS"
+    },
+    {
+      "check": "staging-deploy",
+      "status": "PASS",
+      "seconds": 4.65
+    },
+    {
+      "check": "staging-deploy",
+      "status": "PASS",
+      "seconds": 4.31
+    },
+    {
+      "check": "rollback-release-state",
+      "status": "PASS"
+    },
+    {
+      "check": "staging-deploy",
+      "status": "FAIL",
+      "seconds": 0.89,
+      "expected": true
+    },
+    {
+      "check": "staging-automatic-rollback",
+      "status": "PASS",
+      "seconds": 1.78
+    },
+    {
+      "check": "automatic-rollback-release-state",
+      "status": "PASS"
+    },
+    {
+      "check": "rollback-container-id",
+      "status": "PASS",
+      "seconds": 0.04
+    },
+    {
+      "check": "rollback-artifact-query",
+      "status": "PASS",
+      "seconds": 0.01
+    },
+    {
+      "check": "rollback-artifact-identity",
+      "status": "PASS"
+    },
+    {
+      "check": "staging-log-read",
+      "status": "PASS",
+      "seconds": 0.04
+    },
+    {
+      "check": "staging-log-privacy",
+      "status": "PASS"
+    },
+    {
+      "check": "api-real-postgres-integration",
+      "status": "PASS",
+      "seconds": 1.06
+    },
+    {
+      "check": "vite-container-build",
+      "status": "PASS",
+      "seconds": 10.61
+    },
+    {
+      "check": "vite-image-id",
+      "status": "PASS",
+      "seconds": 0.05
+    },
+    {
+      "check": "vite-container-start",
+      "status": "PASS",
+      "seconds": 0.23
+    },
+    {
+      "check": "vite-container-port",
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "check": "vite-container-non-navigation",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-legal-and-csp",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-same-origin-nest-error",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-runtime",
+      "status": "PASS",
+      "seconds": 0.1
+    },
+    {
+      "check": "vite-container-provenance",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-second-artifact-build",
+      "status": "PASS",
+      "seconds": 0.9
+    },
+    {
+      "check": "vite-second-image-id",
+      "status": "PASS",
+      "seconds": 0.09
+    },
+    {
+      "check": "vite-distinct-container-artifacts",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-replace",
+      "status": "PASS",
+      "seconds": 0.28
+    },
+    {
+      "check": "vite-container-start",
+      "status": "PASS",
+      "seconds": 0.35
+    },
+    {
+      "check": "vite-container-port",
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "check": "vite-container-non-navigation",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-legal-and-csp",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-same-origin-nest-error",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-runtime",
+      "status": "PASS",
+      "seconds": 0.11
+    },
+    {
+      "check": "vite-container-provenance",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-replace",
+      "status": "PASS",
+      "seconds": 0.43
+    },
+    {
+      "check": "vite-container-start",
+      "status": "PASS",
+      "seconds": 0.3
+    },
+    {
+      "check": "vite-container-port",
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "check": "vite-container-non-navigation",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-legal-and-csp",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-same-origin-nest-error",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-runtime",
+      "status": "PASS",
+      "seconds": 0.08
+    },
+    {
+      "check": "vite-container-provenance",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-restored-image",
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "check": "vite-container-rollback-identity",
+      "status": "PASS"
+    },
+    {
+      "check": "vite-container-owned-cleanup",
+      "status": "PASS",
+      "seconds": 0.23
+    },
+    {
+      "check": "staging-owned-cleanup",
+      "status": "PASS",
+      "seconds": 0.94
+    }
+  ]
+}

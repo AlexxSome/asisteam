@@ -4,11 +4,12 @@ import { createRequire } from 'node:module';
 import { randomBytes, createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, chmodSync, openSync, closeSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { command, quote } from '../../packages/db/scripts/local.mjs';
 import { migrate } from '../../packages/db/scripts/migrate.mjs';
 
-const root = resolve(new URL('../../', import.meta.url).pathname);
+const root = fileURLToPath(new URL('../../', import.meta.url));
 process.chdir(root);
 const require = createRequire(new URL('../../apps/api/package.json', import.meta.url));
 const pg = require('pg');
@@ -107,14 +108,25 @@ function apiEnvironment(secret) {
     BILLING_DATABASE_URL: databaseUrl(secret, 'asisteam_billing'), PG_POOL_MAX: '2', S3_ENDPOINT: `http://127.0.0.1:${ports.storage}`, S3_LOCAL_POLICY_ONLY: '1',
     S3_AVATAR_BUCKET: 'dev209-avatars', S3_REGION: 'us-east-1', S3_ACCESS_KEY_ID: secret.s3key, S3_SECRET_ACCESS_KEY: secret.s3secret };
 }
-async function verify(secret) {
-  const checks = [];
+async function verifyResources() {
   for (const [service, name] of Object.entries(resources)) {
     const container = await owned('container', name);
     assert.ok(container?.State.Running);
-    assert.equal(container.NetworkSettings.Ports[(service === 'postgres' ? '5432' : '9000') + '/tcp'][0].HostIp, '127.0.0.1');
-    await owned('volume', volumes[service]);
+    assert.deepEqual(container.NetworkSettings.Ports[(service === 'postgres' ? '5432' : '9000') + '/tcp'],
+      [{ HostIp: '127.0.0.1', HostPort: String(ports[service]) }]);
+    assert.ok(container.Mounts.some(mount => mount.Name === volumes[service]));
+    assert.ok(await owned('volume', volumes[service]));
   }
+}
+export async function developmentTarget() {
+  await verifyResources();
+  const secret = await secrets();
+  return { owner: await connect(secret), workerUrl: databaseUrl(secret, 'asisteam_jobs'),
+    api: apiEnvironment(secret) };
+}
+async function verify(secret) {
+  const checks = [];
+  await verifyResources();
   const owner = await connect(secret);
   try {
     assert.equal((await owner.query("select current_setting('server_version_num')::int/10000 as major")).rows[0].major, 17);
@@ -141,7 +153,7 @@ async function verify(secret) {
   privateWrite('verification.json', JSON.stringify(result, null, 2) + '\n');
   report('development-verify', result);
 }
-async function serve(secret) {
+export function acquireSupervisor() {
   // Exclusive foreground supervisor; another invocation cannot create a second Worker.
   const lock = resolve(directory, 'serve.lock');
   if (existsSync(lock)) {
@@ -151,6 +163,10 @@ async function serve(secret) {
     catch (error) { if (error.code !== 'ESRCH') throw error; unlinkSync(lock); }
   }
   const fd = openSync(lock, 'wx', 0o600); writeFileSync(fd, String(process.pid)); closeSync(fd);
+  return () => unlinkSync(lock);
+}
+async function serve(secret) {
+  const release = acquireSupervisor();
   const children = [];
   let stopping = false;
   const stop = () => { if (stopping) return; stopping = true; for (const child of children) child.kill('SIGTERM'); };
@@ -179,7 +195,7 @@ async function serve(secret) {
     const deadline = setTimeout(() => { for (const child of children) if (child.exitCode === null) child.kill('SIGKILL'); }, 10000);
     await Promise.all(children.map(child => new Promise(resolveExit => { if (child.exitCode !== null || child.signalCode !== null) resolveExit(); else child.once('exit', resolveExit); })));
     clearTimeout(deadline);
-    unlinkSync(lock);
+    release();
   }
 }
 async function main() {
@@ -195,4 +211,6 @@ async function main() {
     report('development-stopped', { status: 'PASS', data: 'preserved' });
   }
 }
-main().catch(() => { report('development-stack', { status: 'FAIL', diagnostic: 'Consultar configuración privada local; no se publican secretos ni errores de dependencias' }); process.exitCode = 1; });
+if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(() => { report('development-stack', { status: 'FAIL', diagnostic: 'Consultar configuración privada local; no se publican secretos ni errores de dependencias' }); process.exitCode = 1; });
+}

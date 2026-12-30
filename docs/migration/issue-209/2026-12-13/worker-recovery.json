@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "date": "2026-12-13T23:31:17.051Z",
+  "environment": "dev209-local-persistent",
+  "day": "2026-12-13",
+  "timezone": "America/Santiago",
+  "overdueBefore": true,
+  "overdueAfter": false,
+  "recoveryMs": 60153,
+  "attempts": 2,
+  "done": true,
+  "rotated": true,
+  "effects": 1,
+  "staleAckRejected": true,
+  "transactionalFixture": {
+    "birthdateCorrectionDeactivatedLink": true,
+    "consentPreserved": true,
+    "retryWithFrozenPayload": true,
+    "duplicateAckRejected": true,
+    "rolledBack": true
+  },
+  "externalDelivery": "PENDING",
+  "operatorAlert": "PENDING"
+}

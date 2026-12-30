@@ -1,0 +1,29 @@
+{
+  "commit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "sourceCommit": "f7ad1027ad5caba7ed8e00511cf040b8d05e66b8",
+  "date": "2026-12-13T23:32:41.804Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "api-session-build",
+      "status": "PASS",
+      "seconds": 0.62
+    },
+    {
+      "check": "worker-build",
+      "status": "PASS",
+      "seconds": 0.19
+    },
+    {
+      "check": "web-static-auth-fixture-build",
+      "status": "PASS",
+      "seconds": 3.9
+    },
+    {
+      "check": "private-storage-fixture-build",
+      "status": "FAIL",
+      "seconds": 183.15
+    }
+  ]
+}

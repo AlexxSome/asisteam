@@ -1,0 +1,88 @@
+{
+  "commit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "sourceCommit": "7269ac16459369dded9226d05350d9eaa59a6f93",
+  "date": "2026-12-14T13:21:49.101Z",
+  "node": "v24.16.0",
+  "environment": "local-synthetic",
+  "checks": [
+    {
+      "check": "api-session-build",
+      "status": "PASS",
+      "seconds": 0.17
+    },
+    {
+      "check": "worker-build",
+      "status": "PASS",
+      "seconds": 0.16
+    },
+    {
+      "check": "web-static-auth-fixture-build",
+      "status": "PASS",
+      "seconds": 3.28
+    },
+    {
+      "check": "private-storage-fixture-build",
+      "status": "PASS",
+      "seconds": 2.26
+    },
+    {
+      "check": "independent-postgres-api-worker-types-backup-pitr",
+      "status": "PASS",
+      "seconds": 23.89
+    },
+    {
+      "check": "native-api-worker-all-integrations",
+      "status": "PASS",
+      "seconds": 53.43
+    },
+    {
+      "check": "static-social-auth-browser",
+      "status": "PASS",
+      "seconds": 3.96
+    },
+    {
+      "check": "portability-rehearsal",
+      "status": "PASS",
+      "seconds": 0.2
+    },
+    {
+      "check": "portability-no-omissions",
+      "status": "PASS"
+    },
+    {
+      "check": "portability-injected-failure",
+      "status": "FAIL",
+      "seconds": 1.72,
+      "expected": true
+    },
+    {
+      "check": "portability-cleanup-after-failure",
+      "status": "PASS"
+    },
+    {
+      "check": "pgtap-dashboard",
+      "status": "PASS",
+      "seconds": 1.85
+    },
+    {
+      "check": "pgtap-all-domain",
+      "status": "PASS",
+      "seconds": 6.84
+    },
+    {
+      "check": "sql-coverage-preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "product-integrations",
+      "status": "PASS",
+      "seconds": 40.7,
+      "tests": 84,
+      "omitted": 0
+    },
+    {
+      "check": "module-coverage-preserved",
+      "status": "PASS"
+    }
+  ]
+}
